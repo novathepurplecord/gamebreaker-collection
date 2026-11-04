@@ -1,6 +1,6 @@
 # Breaker Restorer Deluxe: GAMEBREAKER COLLECTION
 > To install, press the `Code` button, select `Download ZIP`, and put unzipped folder into your Codename Engine `mods` folder   
-> **Codename Engine pre 0.1.0-rc1 Actions Build required** (or you can use 0.1.0-rc2, tho bitmap fonts and shaders are broken)  
+> **Codename Engine pre 0.1.0-rc1 Actions Build required** (OR LATEST VERSION GREATER THAT 1.0.1 (if it will be released someday))))))) )  
 ### Semi-official Breaker Restorer continuation, a fan-made gamebreaker recreation project made by fans for fans
 ![logo](https://i.ibb.co/tp4dH1kx/logo.png)
 
