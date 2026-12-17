@@ -6,6 +6,7 @@
 		"normal"
 	],
 	"icon": "face",
+	"volume": 1,
 	"coopAllowed": false,
 	"stepsPerBeat": 4,
 	"displayName": "gamebreaker",

@@ -1,7 +1,7 @@
 importScript("data/scripts/yoshi");
 importScript("data/scripts/gay/hud-v2");
-importScript("data/scripts/v2/camFollow-v2");
-importScript("data/scripts/gay/dxMoveNotes");
+importScript("data/scripts/v2-legacy/camFollow-v2");
+importScript("data/scripts/gay/dxFuckNotes");
 importScript("data/scripts/betterSustains");
 
 var camDX = new FlxCamera(20, -360, 1460, 1380, 1);
@@ -12,25 +12,17 @@ var hotlineVHS = new CustomShader("hotlineVHS");
 var gayShader = new CustomShader("gay");
 var glitch = new CustomShader("glitch");
 
-public var dx = strumLines.members[0].characters[0];
-public var dxsad = strumLines.members[0].characters[1];
-public var dx2 = strumLines.members[0].characters[2];
-
 function create() {
     // cameras setup
     FlxG.cameras.insert(camChars, 2, false).bgColor = 0;
     FlxG.cameras.insert(camDX, 1, false).bgColor = 0;
-    camDX.angle = 90;
+    camDX.angle = 80;
     camDX.addShader(dxShader);
-    for (cam in [camDX, camBG, camChars, camera]) cam.addShader(gayShader);
+    for (cam in [camBG, camChars, camera]) cam.addShader(gayShader);
 
     // character cameras visibility etc
-    dx.camera = dxsad.camera = dx2.camera = bf.camera = camChars;
-    dxsad.visible = dx2.visible = false;
+    dad.camera = bf.camera = camChars;
 }
-
-var bfX:Int = 529;
-var bfY:Int = 269;
 
 // post create bf pos, zoom, dx notes pos, etc
 function postCreate() {
@@ -40,7 +32,7 @@ function postCreate() {
     cpuStrums.camera = camDX;
 
     for (i in [gf, comboGroup]) remove(i);
-    for (strums in cpuStrums.members) strums.x += 220;
+    for (strums in cpuStrums.members) strums.x += 100;
 }
 
 // camera tuffs update
@@ -65,26 +57,22 @@ function postUpdate() {
     // scale things
     bfScale = CoolUtil.fpsLerp(bf.scale.x, curCameraTarget == 0 ? targetDxBfScale : 1.2, 0.1);
     bf.scale.set(bfScale, bfScale);
-    bf.setPosition(bfX * bfScale, bfY * bfScale);
+    bf.setPosition(stage.characterPoses.get("boyfriend").x * bfScale, stage.characterPoses.get("boyfriend").y * bfScale);
 }
 
 function stepHit(_:Int) {
-    //cool bounce
-    if (_ >= 558 && _ % 4 == 0) FlxTween.tween(camHUD, {y: 5}, 0.2, {ease: FlxEase.circOut});
-    if (_ >= 558 && _ % 4 == 2) FlxTween.tween(camHUD, {y: 15}, 0.2, {ease: FlxEase.sineIn});
+    //cool bounce ... .. im evil
+    if ((_ % 4 == 0 || _ % 4 == 2) && _ >= 558) 
+        FlxTween.tween(camHUD, {y: (_ % 4 == 0) ? 5 : 15}, 0.2, {ease: (_ % 4 == 0) ? FlxEase.circOut : FlxEase.sineIn});
 
     switch (_) {
-        case 127:
-            dx.visible = !(dxsad.visible = true);
         case 278: 
             camChars.flash(FlxColor.RED, 1);
-            dxsad.visible = !(dx2.visible = true);
-            dx2.shader = glitch;
+            dad.shader = glitch;
     }
 }
 
-var angleTwn:FlxTween;
-var zoomTwn:FlxTween;
+var angleTwn:FlxTween, zoomTwn:FlxTween;
 
 function beatHit(_:Int) {
     // cool bounce 2
@@ -95,9 +83,6 @@ function beatHit(_:Int) {
         angleTwn = FlxTween.tween(camChars, {angle: 0}, 0.5, {ease: FlxEase.quadInOut});
         zoomTwn = FlxTween.tween(camHUD, {zoom: 1}, 0.75, {ease: FlxEase.quadOut});
     }
-
-    if (_ >= 131 && _ % 2 == 0) dxsad.visible = !(dx2.visible = false);
-    else if (_ >= 131) dxsad.visible = !(dx2.visible = true);
 
     // events stuff
     switch (_) {
@@ -120,8 +105,7 @@ function onNoteCreation(e) {
 	var note = e.note;
 	var strumID = e.strumID;
 
-    var colors = [FlxColor.RED, FlxColor.BLUE, FlxColor.WHITE];
-    note.color = FlxG.random.int(0, Math.POSITIVE_INFINITY);
+    note.colorTransform.color = FlxG.random.int(0, 0xFFFFFF);
 
 	if (e.note.isSustainNote) {
 		note.loadGraphic(Paths.image('notes/dxNote'), true, 7, 6);

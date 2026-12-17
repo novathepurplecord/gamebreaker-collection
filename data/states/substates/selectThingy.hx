@@ -1,28 +1,32 @@
-import FunkinBitmapText;
+import flixel.text.FlxBitmapText;
+import flixel.graphics.frames.FlxBitmapFont;
 import funkin.menus.FreeplaySonglist;
-import haxe.ds.StringMap;
 using StringTools;
 
 var songs = FreeplaySonglist.get().songs; // array of song objects
-var songVersions:StringMap<Array<ChartMetaData>> = new StringMap(); // key = selectedVersion, value = array of song metadata objects
+var songVersions = { // each version containss s ss d a d array of song metadata objects
+	v1: [], 
+	v2: []
+};
 var selectedIndex:Int = 0; // index of the currently selected song version
-var curVersionSongs:Array<ChartMetaData>; // array of song metadata for the selected version like [legacy, kade, etc]
+var curVersionSongs:Array<ChartMetaData>; // array of song metadata for the selected version like [legacy, oldest, etc]
 
 var selectCam = new FlxCamera();
-var wiggleShader = new CustomShader('wiggle');
+// var wiggleShader = new CustomShader('wiggle');
 
 var selectedVersion:String = data; // data - var from gamebreakerState.hx, like v1 or v2
 
+var sonicHudFont:FlxBitmapFont = FlxBitmapFont.fromXNA(Assets.getBitmapData(Paths.image('hud/hudFont-v2'), true, false), "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'\"% +-:,<>");
+
 function create() {
 	// fucking hell
-	if (!songVersions.exists("v1")) songVersions.set("v1", []);
-	if (!songVersions.exists("v2")) songVersions.set("v2", []);
+	for (song in songs) {
+		if (song.name.contains('gamebreaker-v2')) songVersions.v2.push(song);
+		else if (song.name.contains('gamebreaker-v1')) songVersions.v1.push(song);
+	}
     
-	for (song in songs) songVersions.get(song.name.contains('gamebreaker-v2') ? "v2" : "v1").push(song);
-    
-    curVersionSongs = songVersions.get(selectedVersion);
-
-	var sonicHudFont = FunkinBitmapText.fromXNA('images/hud/hudFont-v2', "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'\"% +-:,<>");
+    curVersionSongs = (selectedVersion == "v1") ? songVersions.v1 : (selectedVersion == "v2") ? songVersions.v2 : null;
+	
 	FlxG.cameras.add(selectCam, false).bgColor = 0;
 
 	add(selectBox = new FlxSprite().makeSolid(860, 100, FlxColor.BLACK)).screenCenter();
@@ -33,10 +37,12 @@ function create() {
 	add(selectText = new FlxBitmapText(0, 0, '<VERSION:' + curVersionSongs[selectedIndex].displayName.toUpperCase() + '>', sonicHudFont)).screenCenter();
 	selectText.autoSize = false;
 	selectText.alignment = 'center';
+	selectText.fieldWidth = FlxG.width;
 	selectText.scale.set(4, 4);
 	selectText.camera = selectCam;
+	selectText.screenCenter();
 
-	selectCam.addShader(wiggleShader);
+	// selectCam.addShader(wiggleShader);
 }
 
 function update() {
@@ -53,7 +59,7 @@ function update() {
 		close();
 	}
 
-	wiggleShader.iTime = Conductor.songPosition * 0.001;
+	// wiggleShader.iTime = Conductor.songPosition * 0.001;
 }
 
 function changeItem(control:Int = 0) {

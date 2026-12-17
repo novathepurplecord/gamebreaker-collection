@@ -1,0 +1,15 @@
+{
+	"color": "#9271FD",
+	"opponentModeAllowed": false,
+	"difficulties": [
+		"normal"
+	],
+	"icon": "face",
+	"volume": 1,
+	"coopAllowed": false,
+	"stepsPerBeat": 4,
+	"displayName": "final",
+	"needsVoices": true,
+	"beatsPerMeasure": 4,
+	"bpm": 145
+}

@@ -1,5 +1,5 @@
 // Automatically converted with https://github.com/TheLeerName/ShadertoyToFlixel
-
+#version 120
 #pragma header
 
 #define iResolution vec3(openfl_TextureSize, 0.)

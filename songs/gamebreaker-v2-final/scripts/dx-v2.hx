@@ -1,0 +1,131 @@
+importScript("data/scripts/v2-final/hud-v2");
+importScript("data/scripts/v2-final/camFollow-v2");
+importScript("data/scripts/v2-final/dxMoveNotes");
+importScript("data/scripts/betterSustains");
+
+var camDX = new FlxCamera(20, -360, 1460, 1380, 1);
+var camChars = new FlxCamera(0, 0, FlxG.width, FlxG.height, 1);
+
+var dxShader = new CustomShader("dx");
+var hotlineVHS = new CustomShader("hotlineVHS");
+
+function create() {
+    // cameras setup
+    FlxG.cameras.insert(camChars, members.indexOf(camera), false).bgColor = 0;
+    FlxG.cameras.insert(camDX, 1, false).angle = 90;
+    camDX.bgColor = 0;
+    camDX.addShader(dxShader);
+
+    // character cameras visibility etc
+    dad.camera = bf.camera = camChars;
+    betterPicoSustains = true; // from betterSustains.hx
+}
+
+// post create bf pos, zoom, dx notes pos, etc
+function postCreate() {
+    camera.zoom = defaultCamZoom; //phuck you cne
+
+    bf.scale.set(2, 2);
+    cpuStrums.camera = camDX;
+
+    for (i in [gf, comboGroup]) remove(i);
+    for (strums in cpuStrums.members) strums.x += 220;
+}
+
+// camera tuffs update
+function update() {
+    camDX.scroll.set(camera.scroll.x, camera.scroll.y);
+    camDX.zoom = camera.zoom;
+
+    camChars.scroll.set(camera.scroll.x, camera.scroll.y);
+    camChars.zoom = camera.zoom;
+}
+
+var targetDxBfScale:Int = 2;
+
+function postUpdate() {
+    // shader itim
+    hotlineVHS.iTime = Conductor.songPosition * 0.001;
+
+    // cam follo
+    camera.zoom = CoolUtil.fpsLerp(camera.zoom, defaultCamZoom, 0.05);
+
+    // scale things
+    bfScale = CoolUtil.fpsLerp(bf.scale.x, curCameraTarget == 0 ? targetDxBfScale : 1, 0.05);
+    bf.scale.set(bfScale, bfScale);
+    bf.setPosition(stage.characterPoses.get("boyfriend").x * bfScale, stage.characterPoses.get("boyfriend").y * bfScale);
+}
+
+//cool bounce ... .. im evil
+function stepHit(_:Int) if ((_ % 4 == 0 || _ % 4 == 2) && _ >= 558) 
+    FlxTween.tween(camHUD, {y: (_ % 4 == 0) ? 5 : 15}, 0.2, {ease: (_ % 4 == 0) ? FlxEase.circOut : FlxEase.sineIn});
+
+var angleTwn:FlxTween, zoomTwn:FlxTween;
+
+function beatHit(_:Int) {
+    // cool bounce 2
+    if (_ >= 140 && _ % 2 == 0) {
+        for (twn in [angleTwn, zoomTwn]) twn?.cancel();
+        camHUD.zoom += 0.04;
+        camHUD.angle = (_ % 4 == 2) ? -0.75 : 0.75;
+        angleTwn = FlxTween.tween(camHUD, {angle: 0}, 0.5, {ease: FlxEase.quadInOut});
+        zoomTwn = FlxTween.tween(camHUD, {zoom: 1}, 0.75, {ease: FlxEase.quadOut});
+    }
+
+    // events stuff
+    switch (_) {
+        case 156:
+            camera.addShader(hotlineVHS);
+            camera.flash(FlxColor.RED, 1);
+        case 204:
+            camBG.flash(FlxColor.RED, 1);
+            dxZoom = 0.6; // from camFollow-v2
+            dxPos.y = 0; // from camFollow-v2
+            targetDxBfScale = 1;
+            bf.scrollFactor.y = 1.3;
+    }
+}
+
+function onNoteCreation(e) {
+	if (e.note.strumLine == playerStrums) return;
+    e.cancel();
+
+	var note = e.note;
+	var strumID = e.strumID;
+
+    var colors = [FlxColor.RED, FlxColor.BLUE, FlxColor.WHITE];
+    note.color = colors[FlxG.random.int(0, colors.length - 1)];
+
+	if (e.note.isSustainNote) {
+		note.loadGraphic(Paths.image('notes/dxNote'), true, 7, 6);
+		var maxCol = Math.floor(note.graphic.width / 7);
+		note.animation.add("hold", [strumID % maxCol]);
+		note.animation.add("holdend", [maxCol + strumID % maxCol]);
+	} else {
+        var size = FlxG.random.int(27, 34);
+		note.loadGraphic(Paths.image('notes/dxNote'), true, size, size);
+		var maxCol = Math.floor(note.graphic.width / 23);
+		note.animation.add("scroll", [maxCol + strumID % maxCol]);
+	}
+	note.scale.set(3, 3);
+	note.updateHitbox();
+	note.antialiasing = false;
+}
+
+function onStrumCreation(e) if (e.player == 0) {
+    e.cancel();
+
+    var strum = e.strum;
+    strum.updateHitbox();
+    strum.loadGraphic(Paths.image('notes/dxNote'), true, 64, 64);
+    strum.animation.add("static", [e.strumID]);
+    strum.animation.add("pressed", [e.strumID + 8], 12, false);
+    strum.animation.add("confirm", [e.strumID + 12, e.strumID + 16], 12, false);
+    strum.scale.set(1.5, 1.5);
+}
+
+function onCountdown(e) e.cancel();
+
+function onNoteHit(e) e.enableCamZooming = false;
+
+function onPostStrumCreation(e) if (e.player == 0) e.strum.scrollFactor.set(1, 1);

@@ -1,10 +1,11 @@
 {
+	"color": "#D300FF",
 	"opponentModeAllowed": false,
 	"icon": "face",
 	"difficulties": [
 		"normal"
 	],
-	"color": "#D300FF",
+	"volume": 1,
 	"coopAllowed": false,
 	"stepsPerBeat": 4,
 	"displayName": "gaybreakin",

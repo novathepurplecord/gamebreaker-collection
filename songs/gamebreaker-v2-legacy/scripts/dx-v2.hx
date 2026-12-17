@@ -1,8 +1,7 @@
 importScript("data/scripts/yoshi");
-importScript("data/scripts/v2/hud-v2");
-importScript("data/scripts/v2/camFollow-v2");
+importScript("data/scripts/v2-legacy/hud-v2");
+importScript("data/scripts/v2-legacy/camFollow-v2");
 importScript("data/scripts/betterSustains");
-// importScript("data/scripts/v2/dxMoveNotes");
 
 var camDX = new FlxCamera(20, -360, 1460, 1380, 1);
 var camChars = new FlxCamera(0, 0, FlxG.width, FlxG.height, 1);
@@ -10,25 +9,17 @@ var camChars = new FlxCamera(0, 0, FlxG.width, FlxG.height, 1);
 var dxShader = new CustomShader("dx");
 var hotlineVHS = new CustomShader("hotlineVHS");
 
-public var dx = strumLines.members[0].characters[0];
-public var dx2 = strumLines.members[0].characters[1];
-public var dx3 = strumLines.members[0].characters[2];
-
 function create() {
     // cameras setup
-    FlxG.cameras.insert(camChars, 2, false).bgColor = 0;
+    FlxG.cameras.insert(camChars, members.indexOf(camGame), false).bgColor = 0;
     FlxG.cameras.insert(camDX, 1, false).angle = 90;
     camDX.bgColor = 0;
     camDX.addShader(dxShader);
 
     // character cameras visibility etc
-    dx.camera = dx2.camera = dx3.camera = bf.camera = camChars;
-    dx2.visible = dx3.visible = false;
+    dad.camera = bf.camera = camChars;
     betterPicoSustains = true; // from betterSustains.hx
 }
-
-var bfX:Int = 529;
-var bfY:Int = 269;
 
 // post create bf pos, zoom, dx notes pos, etc
 function postCreate() {
@@ -59,29 +50,21 @@ function postUpdate() {
     // cam follo
     camera.zoom = CoolUtil.fpsLerp(camera.zoom, defaultCamZoom, 0.05);
 
-    // scale things
+    // scale things (paige what were you on oh my god)
     bfScale = CoolUtil.fpsLerp(bf.scale.x, curCameraTarget == 0 ? targetDxBfScale : 1, 0.05);
     bf.scale.set(bfScale, bfScale);
-    bf.setPosition(bfX * bfScale, bfY * bfScale);
+    bf.setPosition(stage.characterPoses.get("boyfriend").x * bfScale, stage.characterPoses.get("boyfriend").y * bfScale);
 }
 
-function stepHit(_:Int) {
-    //cool bounce
-    if (_ >= 558 && _ % 4 == 0) FlxTween.tween(camHUD, {y: 5}, 0.2, {ease: FlxEase.circOut});
-    if (_ >= 558 && _ % 4 == 2) FlxTween.tween(camHUD, {y: 15}, 0.2, {ease: FlxEase.sineIn});
+//cool bounce ... .. im evil
+function stepHit(_:Int) if ((_ % 4 == 0 || _ % 4 == 2) && _ >= 558) 
+    FlxTween.tween(camHUD, {y: (_ % 4 == 0) ? 5 : 15}, 0.2, {ease: (_ % 4 == 0) ? FlxEase.circOut : FlxEase.sineIn});
 
-    switch (_) {
-        case 302: dx.visible = !(dx2.visible = true);
-        case 816: dx2.visible = !(dx3.visible = true);
-    }
-}
-
-var angleTwn:FlxTween;
-var zoomTwn:FlxTween;
+var angleTwn:FlxTween, zoomTwn:FlxTween;
 
 function beatHit(_:Int) {
     // cool bounce 2
-    if (_ >= 140 && _ % 2 == 0) {
+    if (_ >= 140 && (_ % 2 == 0)) {
         for (twn in [angleTwn, zoomTwn]) twn?.cancel();
         camHUD.zoom += 0.04;
         camHUD.angle = (_ % 4 == 2) ? -0.75 : 0.75;

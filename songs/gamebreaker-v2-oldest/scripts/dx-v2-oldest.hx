@@ -1,6 +1,6 @@
 importScript("data/scripts/yoshi");
-importScript("data/scripts/v2/hud-v2");
-importScript("data/scripts/v2/camFollow-v2");
+importScript("data/scripts/v2-legacy/hud-v2");
+importScript("data/scripts/v2-legacy/camFollow-v2");
 importScript("data/scripts/betterSustains");
 
 var camDX = new FlxCamera(20, -360, 1460, 1380, 1);
@@ -8,10 +8,6 @@ var camChars = new FlxCamera(0, 0, FlxG.width, FlxG.height, 1);
 
 var dxShader = new CustomShader("dx");
 var hotlineVHS = new CustomShader("hotlineVHS");
-
-public var dx = strumLines.members[0].characters[0];
-public var dx2 = strumLines.members[0].characters[1];
-public var dx3 = strumLines.members[0].characters[2];
 
 function create() {
     // cameras setup
@@ -21,12 +17,8 @@ function create() {
     camDX.addShader(dxShader);
 
     // character cameras visibility etc
-    dx.camera = dx2.camera = dx3.camera = bf.camera = camChars;
-    dx2.visible = dx3.visible = false;
+    dad.camera = bf.camera = camChars;
 }
-
-var bfX:Int = 529;
-var bfY:Int = 269;
 
 // post create bf pos, zoom, dx notes pos, etc
 function postCreate() {
@@ -40,7 +32,7 @@ function postCreate() {
 }
 
 // camera stuff update
-function update(elapsed:Float) {
+function update() {
     camDX.scroll.set(camera.scroll.x, camera.scroll.y);
     camDX.zoom = camera.zoom;
 
@@ -60,18 +52,13 @@ function postUpdate() {
     // scale things
     bfScale = CoolUtil.fpsLerp(bf.scale.x, curCameraTarget == 0 ? targetDxBfScale : 1, 0.05);
     bf.scale.set(bfScale, bfScale);
-    bf.setPosition(bfX * bfScale, bfY * bfScale);
+    bf.setPosition(stage.characterPoses.get("boyfriend").x * bfScale, stage.characterPoses.get("boyfriend").y * bfScale);
 }
 
 function stepHit(_:Int) {
     // cool bounce
     if (_ >= 558 && _ % 4 == 0) FlxTween.tween(camHUD, {y: 5}, 0.2, {ease: FlxEase.circOut});
     if (_ >= 558 && _ % 4 == 2) FlxTween.tween(camHUD, {y: 15}, 0.2, {ease: FlxEase.sineIn});
-
-    switch (_) {
-        case 302: dx.visible = !(dx2.visible = true);
-        case 816: dx2.visible = !(dx3.visible = true);
-    }
 }
 
 var camRight:Bool = true;

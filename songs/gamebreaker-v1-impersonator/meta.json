@@ -1,0 +1,16 @@
+{
+	"customValues": {},
+	"color": "#FF0000",
+	"opponentModeAllowed": true,
+	"icon": "dx",
+	"difficulties": [
+		"normal"
+	],
+	"volume": 1,
+	"coopAllowed": true,
+	"stepsPerBeat": 4,
+	"displayName": "impersonator",
+	"needsVoices": true,
+	"beatsPerMeasure": 2,
+	"bpm": 175
+}

@@ -1,0 +1,16 @@
+{
+	"customValues": {},
+	"color": "#9271FD",
+	"opponentModeAllowed": false,
+	"difficulties": [
+		"normal"
+	],
+	"icon": "face",
+	"volume": 1,
+	"coopAllowed": false,
+	"stepsPerBeat": 4,
+	"displayName": "gamebreaker-v1",
+	"needsVoices": true,
+	"beatsPerMeasure": 2,
+	"bpm": 145
+}

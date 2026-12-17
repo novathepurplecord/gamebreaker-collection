@@ -1,10 +1,12 @@
 import flixel.effects.FlxFlicker;
 import flixel.util.FlxStringUtil;
-import FunkinBitmapText;
+import flixel.text.FlxBitmapText;
+import flixel.graphics.frames.FlxBitmapFont;
+import flixel.math.FlxPoint;
 
 var camSonic = new FlxCamera(0, 0, 1920, 960, 1);
-var sonicHudFont = FunkinBitmapText.fromXNA('images/hud/hudFont-v2-test', "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'\"% +-:,");
-var sonicHealthFont = FunkinBitmapText.fromMono('images/hud/lifeFont-traced', "0123456789%");
+var sonicHudFont = FlxBitmapFont.fromXNA(Assets.getBitmapData(Paths.image('hud/hudFont-v2'), true, false), "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'\"% +-:,<>");
+var sonicHealthFont = FlxBitmapFont.fromMonospace(Assets.getBitmapData(Paths.image('hud/healthFont'), true, false), "0123456789%", FlxPoint.weak(7, 7));
 
 function create() {
     //new cam for hud
@@ -28,13 +30,13 @@ function create() {
     scoreNum.autoSize = false;
     scoreNum.alignment = 'right';
     add(timeNum = new FlxBitmapText(timeText.x + 190, timeText.y, 'tim', sonicHudFont)).camera = camSonic;
-    add(misesNum = new FlxBitmapText(missesText.x + 230, missesText.y, 'miss', sonicHudFont)).camera = camSonic;
+    add(missesNum = new FlxBitmapText(missesText.x + 230, missesText.y, 'miss', sonicHudFont)).camera = camSonic;
 
     //healthbar
     add(healthNum = new FlxBitmapText(lifeIcon.x + 145, 852, 'heal', sonicHealthFont)).camera = camSonic;
     healthNum.scale.set(0.95, 0.95);
 
-    for (num in [scoreNum, timeNum, misesNum]) num.scale.set(4, 4);
+    for (num in [scoreNum, timeNum, missesNum]) num.scale.set(4, 4);
 }
 
 function postCreate() {
@@ -52,7 +54,7 @@ function postUpdate() {
     var curHealth = Math.floor(health * 50);
     timeNum.text = curTime;
     scoreNum.text = songScore;
-    misesNum.text = misses;
+    missesNum.text = misses;
     healthNum.text = curHealth + "%";
 }
 

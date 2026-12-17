@@ -1,8 +1,8 @@
 importScript("data/scripts/yoshi");
-importScript("data/scripts/v2/hud-v2");
-importScript("data/scripts/v2/camFollow-v2");
+importScript("data/scripts/v2-legacy/hud-v2");
+importScript("data/scripts/v2-legacy/camFollow-v2");
 importScript("data/scripts/betterSustains");
-// importScript("data/scripts/v2/dxMoveNotes");
+// importScript("data/scripts/v2-legacy/dxMoveNotes");
 
 var camDX = new FlxCamera(20, -360, 1460, 1380, 1);
 var camChars = new FlxCamera(0, 0, FlxG.width, FlxG.height, 1);
@@ -25,17 +25,11 @@ function create() {
     camera.addShader(xtdwgShader);
     camChars.addShader(xtdwgShader);
 
-    windowResize(1280, 720, 1);
-
     // character cameras visibility etc
     dx.camera = dx2.camera = dx3.camera = bf.camera = camChars;
     dx2.visible = dx3.visible = false;
     betterPicoSustains = true; // from betterSustains.hx
-    // betterDXSustains = true;
 }
-
-var bfX:Int = 529;
-var bfY:Int = 269;
 
 // post create bf pos, zoom, dx notes pos, etc
 function postCreate() {
@@ -69,7 +63,7 @@ function postUpdate() {
     // scale things
     bfScale = CoolUtil.fpsLerp(bf.scale.x, curCameraTarget == 0 ? targetDxBfScale : 1, 0.05);
     bf.scale.set(bfScale, bfScale);
-    bf.setPosition(bfX * bfScale, bfY * bfScale);
+    bf.setPosition(stage.characterPoses.get("boyfriend").x * bfScale, stage.characterPoses.get("boyfriend").y * bfScale);
 }
 
 function stepHit(_:Int) {
@@ -147,8 +141,6 @@ function onStrumCreation(e) if (e.player == 0) {
     strum.animation.add("confirm", [e.strumID + 12, e.strumID + 16], 12, false);
     strum.scale.set(1.5, 1.5);
 }
-
-function destroy() windowResize(1280, 960, 0.8);
 
 function onCountdown(e) e.cancel();
 
